@@ -1,5 +1,8 @@
 ---
 name: live2d-outfit-generation
+license: GFDL-1.3-or-later
+metadata:
+  author: Jim@ChenJ.im
 description: Design and produce a new Live2D outfit on an approved body with masked repainting or local image generation. Use for outfit variants, registration drift, an open coat that redraws the shirt, or preserving face, hair and hands across clothing passes.
 ---
 

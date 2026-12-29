@@ -1,5 +1,8 @@
 ---
 name: live2d-art-validation
+license: GFDL-1.3-or-later
+metadata:
+  author: Jim@ChenJ.im
 description: Audit Live2D SVG masters, export groups, local references, paths and coordinate systems. Check contour overlaps, nail clearance and mirrored views in registered renders. Trace source reuse to ArtMesh bindings and verify moving coverage in the player.
 ---
 

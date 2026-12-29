@@ -1,5 +1,8 @@
 ---
 name: live2d-art-separation
+license: GFDL-1.3-or-later
+metadata:
+  author: Jim@ChenJ.im
 description: Split illustrations or aligned repaint passes into registered Live2D layers. Use for PNG cutouts, missing PSD layers, garment isolation, fringe halos, matte repair, contact shadow separation and painting behind moving parts.
 ---
 

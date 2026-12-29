@@ -1,5 +1,8 @@
 ---
 name: live2d-svg-reconstruction
+license: GFDL-1.3-or-later
+metadata:
+  author: Jim@ChenJ.im
 description: Redraw raster character parts as editable, registered SVG groups for Live2D. Use to trace PNG layers on a grid, recover occluded contours, preserve line weight across densities, rasterize named groups or diagnose differences between a vector drawing and its separate textures. Covers overlapping fingers and toes, foreshortened nails and mirrored views.
 ---
 
