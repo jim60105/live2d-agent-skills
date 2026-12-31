@@ -12,11 +12,16 @@ Start with one high-risk part such as a cuff overlapping a hand. Keep the origin
 
 ## Register before tracing
 
-1. Recover the logical canvas, crop offset and texture density. Map a local texture point `(u,v)` to `(x + u/density, y + v/density)`. Use pixel centers consistently. Never fit the part to its own new bounding box after tracing.
+1. Recover the logical canvas, crop offset and texture density. Map a local texture point `(u,v)` to `(x + u/density, y + v/density)`. Use pixel centers consistently. Keep this registration fixed for the trace.
 2. Fix the SVG's integer width and height. Record the `viewBox` origin and scale, which can differ from the output dimensions. For a full document, keep canvas coordinates throughout. For a small module, use local coordinates and carry its origin into the assembly manifest exactly once. Keep the reference outside the export copy.
-3. Mark two immovable anchors and one point that must slide, such as a cuff seam endpoint. Identify the surfaces visible in each legal pose. Preserve approved line positions on visible spans. Flag inferred contours behind occluders for review.
+3. Mark two stable anchors and any point that must slide, such as a cuff seam endpoint. Draw a grid in canvas units over the enlarged reference. Trace the visible contours, including tips and junctions where one line disappears behind another. Mark inferred spans behind occluders in a separate color or layer.
+4. For every reference-based drawing, revision or calibration, show the observed trace over the reference **before fitting it to the model**. Keep the anchors and grid visible. Use the same origin, scale and crop for both. Save this proof in the project's private scratch directory, excluded from version control, and share its local path for [art review](../live2d-art-validation/SKILL.md#review-the-grid-proof). Stop if the proof is missing.
 
-For a turn sheet, identify the anatomical side of each reference. Register each view once against the joint and a second landmark such as the ground line. Draw a grid in canvas units over the enlarged reference. Mark the tips and the junctions where one contour disappears behind another. Use the same transform for every detail in that view. Fitting a separate crop to each nail hides position errors.
+For a turn sheet, identify the anatomical side of each reference and the surfaces visible in each legal pose. Register each view once against the joint and a second landmark such as the ground line. Use the same transform for every detail in that view. Fitting a separate crop to each nail hides position errors.
+
+## Adapt the trace for Live2D
+
+Keep the observed trace intact in the proof. Adjust the drawing to fit the model's proportions and style, including any deformation needed for motion. Explain each deliberate departure from the trace, such as moving a cuff seam so it clears the wrist during a turn.
 
 Redraw the visible surfaces for each angle. Check the anatomical side using a landmark such as the thumb or big toe. If the opposite limb is symmetric, reflect the finished group with a local `use`. For a vertical axis at `x = c` in the parent coordinate system, map each point to `(2c - x, y)`. In SVG, scale horizontally by `-1` and then translate horizontally by twice the axis coordinate.
 
@@ -57,10 +62,10 @@ python3 "$S/scripts/render_layers.py" cuff.svg proof2 --density 2
 Choose new output directories. Expect `whole.png`, numbered full-viewport transparent PNGs and `layers.json`. Keep all export groups visible and nonempty, including variants. Export incompatible visibility states separately. Discard incomplete directories on render failure. Split large documents into registered modules before increasing density beyond the renderer's pixel limit.
 
 1. **Check separation at export density.** Composite the numbered renders back to front at native size on transparent backing. Toggle the result against `whole.png`. Inspect clip boundaries and shared gradients. Resolve missing paint or incorrect group compositing before judging the trace.
-2. **Check the redraw at the approved scale.** Compare the isolated render with the registered source using identical backing and visibility. Overlay contours in distinct colors and blink the images at the same origin. Review both outline sides, anchor displacement and the thinnest strokes at display size. Compare only approved visible spans for hidden extensions; review the extensions separately.
+2. **Check the redraw at the approved scale.** Review both outline sides and the thinnest strokes at display size. Inspect hidden extensions separately. To diagnose an unexpected shift, overlay the render on the reference or blink between them with the same origin, backing and visibility. Judge the adapted drawing by the approved visual intent and motion, without requiring a contour match.
 
 For doubled contours, inspect origin and density before adjusting paths. For a disappearing line, compare 1× against 2× reduced to display size. Increase density on the affected module only if the intended renderer preserves the improvement. Never accept an aggregate silhouette score in place of checking holes and contact points.
 
 ## Deliver
 
-Return editable SVG, layer manifests, proof renders and unresolved deviations. Use `canvas: [width, height]` in logical pixels and back-to-front `layers` entries with `id`, relative `file`, `x`, `y` and `density`. The renderer writes zero offsets for full viewports. For local modules, place each group at the recorded module origin in a separate full-canvas manifest. Preserve explicit pivot and mask notes for the rig. Keep generated PNGs separate from the vector masters.
+Return editable SVG, layer manifests, local paths to the proofs and any unresolved deviations. Never commit proof images. Use `canvas: [width, height]` in logical pixels and back-to-front `layers` entries with `id`, relative `file`, `x`, `y` and `density`. The renderer writes zero offsets for full viewports. For local modules, place each group at the recorded module origin in a separate full-canvas manifest. Preserve explicit pivot and mask notes for the rig. Keep generated PNGs separate from the vector masters.

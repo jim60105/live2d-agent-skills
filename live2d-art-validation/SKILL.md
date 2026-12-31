@@ -10,6 +10,10 @@ description: Audit Live2D SVG masters, export groups, local references, paths an
 
 Keep references read-only and run checks locally. Set `S` to this skill's absolute directory.
 
+## Review the grid proof
+
+For any art drawn, revised or calibrated from a reference, open the private [grid proof](../live2d-svg-reconstruction/SKILL.md#register-before-tracing). Check that the trace made before adaptation follows the visible source contours on the same grid. Verify both anchors, the crop and the scale. Check where observed lines end and inferred extensions begin. Every reviewer, including the implementer, must reject missing or incomplete proof. A written claim, passing checks or a transparent overlay of the finished model cannot establish how the art was traced.
+
 ## Check the SVG masters
 
 Run [audit_svg.py](scripts/audit_svg.py) with Python 3.10+ before extraction. Pass a file or directory. This check uses the standard library and does not render images.
@@ -22,7 +26,7 @@ Use static SVG with positive integer dimensions and named paint groups directly 
 
 ## Review overlapping outlines before rigging
 
-Use the grid and anchors from [SVG reconstruction](../live2d-svg-reconstruction/SKILL.md). Keep the same crop for the original reference and both revisions. Overlay only the visible ink on the reference. Outlining a closed nail fill invents a line where the artist left an open arc.
+In the grid proof, check only the visible ink against the reference. Outlining a closed nail fill invents a line where the artist left an open arc.
 
 For a second proof, give each digit's ink a distinct temporary color in a render copy. Keep the original clips and paint order. Follow each color from the web around the tip. At each T junction the nearer line should continue smoothly past the end of the farther one. Compare the unmodified render at display size beside an approved limb.
 
@@ -43,6 +47,8 @@ Use the editor's object hierarchy or an export manifest for this step. The SVG c
 
 ## Check moving coverage
 
+Review the artist's explanation of changes for the model's proportions, style and movement. Judge the render at display size against the approved visual intent, at rest and through transitions. A final overlay on the reference is optional for diagnosis. Never require pixel or contour alignment with the reference or use a numerical similarity threshold to approve the adaptation.
+
 In the target player, freeze time and isolate the intended receiver and cover at the same pose. Require material in the control region and check depth. Sample intermediate states and vacated areas, such as rear hair behind a turning cheek or a sleeve across an arm swap. A background, neutral composite or shifted crop cannot establish coverage after deformation.
 
 For vector masters, fix the SVG, generator or binding. Skip raster cutout checks and repairs.
@@ -53,7 +59,7 @@ Use these tools for an explicit comparison of registered renders or original ras
 
 ```sh
 python3 "$S/scripts/compare.py" original.png parts/layers.json rebuilt --max-delta 0
-python3 "$S/scripts/compare.py" traced-source.png render.png contour --alpha 128 --max-edge 1
+python3 "$S/scripts/compare.py" traced-source.png render.png contour --alpha 128
 python3 "$S/scripts/compare.py" parent.png locked.png identity --protect preserve.png --pixels-only
 python3 "$S/scripts/coverage.py" parts/layers.json hair-check --front Face --rear BackHair --erode 12 --shift -24 0 --shift 24 0
 ```
@@ -67,6 +73,6 @@ For [compare.py](scripts/compare.py), use two aligned renders or a reference and
 ]}
 ```
 
-Read `metrics.json` and inspect the worst locations. `delta.png` shows maximum premultiplied channel differences. `edges.png` shows reference-only edges in cyan, candidate-only in magenta and common edges in white. Use transparent isolates for contour checks. Choose the tolerance from the approved stroke or seam clearance. Define protection masks independently of observed changes.
+Read `metrics.json` and inspect the worst locations. `delta.png` shows maximum premultiplied channel differences. `edges.png` shows reference-only edges in cyan, candidate-only in magenta and common edges in white. Use transparent isolates for contour checks. Reserve numerical limits for checks such as recompositing unchanged layers. Define protection masks independently of observed changes.
 
 [coverage.py](scripts/coverage.py) tests **translation only** for unrigged illustrations. The required region defaults to the unshifted front silhouette. `--mask` replaces it. The first pose removes the front unless `--shifts-only` is set. Use measured offsets and keep thin seams in scope when choosing erosion. `gaps.png` marks missing coverage across poses. For both comparison tools, exit 1 indicates a failed comparison and exit 2 indicates invalid input or setup. Without explicit limits, report measurements rather than approval.
